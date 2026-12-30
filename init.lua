@@ -27,8 +27,8 @@ vim.pack.add({
 	{ src = "https://github.com/nvim-tree/nvim-web-devicons" },
 	{ src = "https://github.com/nvim-tree/nvim-tree.lua" },
 	{ src = "https://github.com/lewis6991/gitsigns.nvim" },
-	{ src = "https://github.com/WTFox/luna.nvim" },
 	{ src = "https://github.com/3rd/image.nvim" },
+	{ src = "https://github.com/vague-theme/vague.nvim" },
 })
 
 -- vim.cmd.colorschem("luna")
@@ -51,14 +51,14 @@ wk.add({
 	{
 		"<leader>df",
 		vim.diagnostic.open_float,
-		desc = "Open Floating Diagnostic",
+		desc = "show diagnostic under cursor",
 		mode = "n",
 		silent = true,
 	},
 	{
 		"<leader>dp",
 		vim.diagnostic.setqflist,
-		desc = "Open Diagnostic Quickfix",
+		desc = "send diagnostics to quickfix",
 		mode = "n",
 		silent = true,
 	},
@@ -74,7 +74,7 @@ wk.add({
 				end,
 			})
 		end,
-		desc = "Next Diagnostic",
+		desc = "next diagnostic",
 		mode = "n",
 	},
 	{
@@ -87,7 +87,7 @@ wk.add({
 				end,
 			})
 		end,
-		desc = "Previous Diagnostic",
+		desc = "previous diagnostic",
 		mode = "n",
 	},
 })
@@ -106,6 +106,7 @@ wk.add({
 	{
 		"<leader><leader>",
 		FzfLua.global,
+		desc = "search everything",
 		mode = "n",
 		silent = true,
 	},
@@ -119,7 +120,7 @@ wk.add({
 	{
 		"<leader>sg",
 		FzfLua.live_grep,
-		desc = "search files",
+		desc = "search live grep",
 		mode = "n",
 		silent = true,
 	},
@@ -146,7 +147,7 @@ wk.add({
 	},
 })
 
-vim.keymap.set("n", "gd", FzfLua.lsp_definitions, { desc = "goto defintion" })
+vim.keymap.set("n", "gd", FzfLua.lsp_definitions, { desc = "go to definition (lsp)" })
 
 vim.keymap.set("n", "<leader>fc", function()
 	vim.cmd.edit(vim.fn.stdpath("config") .. "/init.lua")
@@ -165,10 +166,67 @@ require("oil").setup({
 		-- "permissions",
 	},
 })
-vim.keymap.set("n", "<leader>e", ":e .<return>", { desc = "explore CWD with oil" })
+vim.keymap.set("n", "<leader>e", ":e .<return>", { desc = "explore files (oil)" })
 
 -- GIT stuff
 require("diffview").setup()
+
+wk.add({
+	{ "<leader>g", group = "Git", mode = "n" },
+	{
+		"<leader>go",
+		":DiffviewOpen<return>",
+		desc = "open diffview",
+		icon = "󰊢",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gc",
+		":DiffviewClose<return>",
+		desc = "close diffview",
+		icon = "󰩈",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gf",
+		":DiffviewFileHistory %<return>",
+		desc = "file history (current file)",
+		icon = "󰋚",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gh",
+		":DiffviewFileHistory<return>",
+		desc = "repo history",
+		icon = "󰋚",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gr",
+		":DiffviewRefresh<return>",
+		desc = "refresh diffview",
+		icon = "󰑐",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gt",
+		function()
+			-- toggle the file panel without closing the whole view
+			local view = require("diffview.lib").get_current_view()
+			if view then
+				view:toggle_files()
+			end
+		end,
+		desc = "toggle diffview file panel",
+		mode = "n",
+		silent = true,
+	},
+})
 
 -- Folding
 -- vim.keymap.set("n", "za", { desc = "toggle fold under cursor" })
@@ -238,7 +296,40 @@ require("tokyonight").setup({
 		colors.fg = "#dddddd"
 	end,
 })
-vim.cmd("colorscheme tokyonight-night")
+
+-- vim.cmd("colorscheme tokyonight")
+require("vague").setup({
+	transparent = false, -- If true, background is not set
+	bold = true, -- Disable bold globally
+	italic = true, -- Disable italic globally
+	on_highlights = function(hl, colors) end,
+	colors = {
+		bg = "#000000",
+		inactiveBg = "#1c1c24",
+		fg = "#cdcdcd",
+		floatBorder = "#878787",
+		line = "#252530",
+		comment = "#606079",
+		builtin = "#b4d4cf",
+		func = "#c48282",
+		string = "#e8b589",
+		number = "#e0a363",
+		property = "#c3c3d5",
+		constant = "#aeaed1",
+		parameter = "#bb9dbd",
+		visual = "#333738",
+		error = "#d8647e",
+		warning = "#f3be7c",
+		hint = "#7e98e8",
+		operator = "#90a0b5",
+		keyword = "#6e94b2",
+		type = "#9bb4bc",
+		search = "#405065",
+		plus = "#7fa563",
+		delta = "#f3be7c",
+	},
+})
+vim.cmd.colorscheme("vague")
 
 vim.keymap.set("n", "<leader>it", function()
 	vim.api.nvim_put({ os.date() }, "c", true, true)
@@ -261,9 +352,9 @@ vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]])
 vim.keymap.set("t", "<C-Space>", [[<C-\><C-n>]])
 
 -- window management
-vim.keymap.set("n", "<leader>ws", ":split<return>")
-vim.keymap.set("n", "<leader>wv", ":vsplit<return>")
-vim.keymap.set("n", "<leader>wc", ":close<return>")
+vim.keymap.set("n", "<leader>ws", ":split<return>", { desc = "split window below" })
+vim.keymap.set("n", "<leader>wv", ":vsplit<return>", { desc = "split window right" })
+vim.keymap.set("n", "<leader>wc", ":close<return>", { desc = "close window" })
 
 vim.keymap.set("n", "<leader>tn", ":tabnext<return>", { desc = "next tab" })
 vim.keymap.set("n", "<leader>tp", ":tabprevious<return>", { desc = "previous tab" })
@@ -277,7 +368,7 @@ vim.api.nvim_create_autocmd("DiagnosticChanged", {
 })
 
 -- Standard modern Neovim keymap configuration
-vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Refactor: Rename symbol" })
+vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "code rename symbol" })
 
 -- TESTING
 -- Enable autoread to reload files changed outside Neovim
@@ -337,3 +428,14 @@ require("image").setup({
 	tmux_show_only_in_active_window = true, -- Key fix for tmux window/tab bleeding
 	editor_only_render_when_focused = true, -- Clears when switching windows/panes})
 })
+
+-- pi RPC bridge: Cmd-K scoped edits + :PiStart/:PiStop/:PiStatus
+-- (see lua/pi/init.lua header for options and keymaps)
+-- this config is deployed via symlinks, so the repo's lua/ dir may not be on
+-- the runtimepath; fall back to adding the repo root directly
+local ok_pi, pi_mod = pcall(require, "pi")
+if not ok_pi then
+	vim.opt.runtimepath:append(vim.fs.normalize("~/git/pdot"))
+	pi_mod = require("pi")
+end
+pi_mod.setup({})
