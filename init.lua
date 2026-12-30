@@ -105,8 +105,8 @@ wk.add({
 	{ "<leader>s", group = "Search", mode = "n" },
 	{
 		"<leader><leader>",
-		FzfLua.global,
-		desc = "search everything",
+		FzfLua.blines,
+		desc = "search current buffer lines",
 		mode = "n",
 		silent = true,
 	},
@@ -128,6 +128,13 @@ wk.add({
 		"<leader>ss",
 		FzfLua.lsp_document_symbols,
 		desc = "search document symbols",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>sa",
+		FzfLua.global,
+		desc = "search all - global search",
 		mode = "n",
 		silent = true,
 	},
@@ -170,6 +177,107 @@ vim.keymap.set("n", "<leader>e", ":e .<return>", { desc = "explore files (oil)" 
 
 -- GIT stuff
 require("diffview").setup()
+
+-- merge conflict resolution (diffview). These work while a merge conflict
+-- view is open (`:DiffviewOpen` during a merge shows conflicted files);
+-- outside the view the diffview actions do nothing.
+local dva = require("diffview.actions")
+
+wk.add({
+	{ "<leader>gc", group = "Conflicts", mode = "n" },
+	{
+		"<leader>gcm",
+		":DiffviewOpen<return>",
+		desc = "open merge conflict view",
+		icon = "󰞬",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gcn",
+		dva.next_conflict,
+		desc = "next conflict",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gcp",
+		dva.prev_conflict,
+		desc = "previous conflict",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gco",
+		dva.conflict_choose("ours"),
+		desc = "take ours (under cursor)",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gct",
+		dva.conflict_choose("theirs"),
+		desc = "take theirs (under cursor)",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gcb",
+		dva.conflict_choose("base"),
+		desc = "take base (under cursor)",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gca",
+		dva.conflict_choose("all"),
+		desc = "keep all (under cursor)",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gcx",
+		dva.conflict_choose("none"),
+		desc = "delete conflict (under cursor)",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gcO",
+		dva.conflict_choose_all("ours"),
+		desc = "take ours (whole file)",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gcT",
+		dva.conflict_choose_all("theirs"),
+		desc = "take theirs (whole file)",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gcB",
+		dva.conflict_choose_all("base"),
+		desc = "take base (whole file)",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gcA",
+		dva.conflict_choose_all("all"),
+		desc = "keep all (whole file)",
+		mode = "n",
+		silent = true,
+	},
+	{
+		"<leader>gcX",
+		dva.conflict_choose_all("none"),
+		desc = "delete conflicts (whole file)",
+		mode = "n",
+		silent = true,
+	},
+})
 
 wk.add({
 	{ "<leader>g", group = "Git", mode = "n" },

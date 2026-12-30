@@ -44,6 +44,8 @@ alias gs="git status"
 # from astral, probably. A shell built-in command that is identical to `source`
 . "$HOME/.local/bin/env"
 
+eval "$(direnv hook zsh)"
+
 ### key-bindings.zsh ###
 #     ____      ____
 #    / __/___  / __/
@@ -729,3 +731,4 @@ fi
 ### end: completion.zsh ###
 
 source "$HOME/.config/zsh/.secrets.zsh"
+
